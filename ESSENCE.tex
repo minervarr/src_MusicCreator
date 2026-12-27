@@ -5,7 +5,7 @@
 \title{ESSENCE of src\_MusicCreator (library \code{nava})}\date{2026-12-26}\author{}
 \begin{document}\maketitle
 \section*{What it is}
-\code{nava} is a pure C++23 library (standard library only) that renders the \code{.nava} music description, a continuous function of time with exact rational timing, into audio. It has no interface of its own. It has two paths separated by a wall:
+\code{nava} is a C++23 library (standard library only, plus the SHA-256 of the sibling \code{src\_ArchiveEngine}) that renders the \code{.nava} music description, a continuous function of time with exact rational timing, into audio. It has no interface of its own. It has two paths separated by a wall:
 \begin{itemize}[nosep]
 \item \code{nava\_preciso} (\code{src/}, \code{instrumentos/*/preciso}): the faithful references (double-double, certified rounding, \code{fm} correctly rounded math), the \code{.brava} format, the community protocol, the DSD loop, WAV/DSF writers, the parser and the shared definition of the music. Everything an export is made of.
 \item \code{nava\_sin\_precision} (\code{src/sin\_precision}, \code{instrumentos/*/sin\_precision}): the fast preview (Sampler, renderer, C adapter \code{include/nava/nava\_c.h}). It may use the precise side, never the other way round.
@@ -17,7 +17,11 @@ The \code{nava} command line tool, all tests, oracles in Python, measurement and
 \section*{What a platform repo or consumer must provide}
 The library needs only a C++23 compiler and pthreads. There is no GUI, so no \code{src\_<platform>\_MusicCreator} repo exists; none is planned. A host (for example Matrix\_Player) provides audio output and calls the C adapter or links the \code{nava} target.
 \section*{Bundled libraries}
-None.
+\code{src\_ArchiveEngine} (git submodule named like its repository; only its \code{util} module is built, for \code{arc::Sha256}, which uses SHA-NI or the ARMv8 crypto extension when present). It is linked into \code{nava\_preciso} and into the shared wall \code{nava\_muro}; the digests (identity of references and exports) are unchanged. The rest is the C++23 standard library and pthreads.
 \section*{How to embed}
 Add this repo as a submodule named \code{src\_MusicCreator} and call \code{add\_subdirectory(src\_MusicCreator)}: as a subproject it builds only the libraries (\code{nava}, \code{nava\_preciso}, \code{nava\_sin\_precision}, \code{nava\_muro}). Standalone: \code{cmake -S src\_MusicCreator -B build}. Include headers as \code{<nava/...>}.
+\section*{Decisions}
+\begin{itemize}
+\item 2026-12-27: the private SHA-256 (\code{src/sha256.cc}) is replaced by \code{arc::Sha256} of \code{src\_ArchiveEngine}; \code{nava::Sha256} and \code{sha256\_hex} keep their API and digests. Undo: restore the old file and drop the submodule.
+\end{itemize}
 \end{document}

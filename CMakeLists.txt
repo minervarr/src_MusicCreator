@@ -35,16 +35,25 @@ set(NAVA_SIN_PRECISION_SOURCES
     instrumentos/viola/sin_precision/viola_rapida.cc instrumentos/sinte/sin_precision/sinte_rapido.cc)
 find_package(Threads REQUIRED)
 
+# src_ArchiveEngine (submodule): only its util module, for arc::Sha256 (SHA-NI / ARMv8 crypto at run time). It is built
+# position independent, so the shared copy of the precise side (nava_muro) links it whole and stays free of undefined symbols.
+set(ARC_BUILD_ARCHIVE OFF)
+set(ARC_BUILD_FS OFF)
+set(ARC_BUILD_NET OFF)
+set(ARC_BUILD_TAG OFF)
+add_subdirectory(src_ArchiveEngine)
+
 add_library(nava_preciso_obj OBJECT ${NAVA_PRECISO_SOURCES})
 target_include_directories(nava_preciso_obj PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(nava_preciso_obj PUBLIC arc_util)
 target_compile_options(nava_preciso_obj PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
 
 add_library(nava_preciso STATIC $<TARGET_OBJECTS:nava_preciso_obj>)
 target_include_directories(nava_preciso PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(nava_preciso PUBLIC Threads::Threads)
+target_link_libraries(nava_preciso PUBLIC Threads::Threads arc_util)
 
 add_library(nava_muro SHARED $<TARGET_OBJECTS:nava_preciso_obj>)
-target_link_libraries(nava_muro PRIVATE Threads::Threads)
+target_link_libraries(nava_muro PRIVATE Threads::Threads arc_util)
 target_link_options(nava_muro PRIVATE -Wl,--no-undefined)
 
 add_library(nava_sin_precision STATIC ${NAVA_SIN_PRECISION_SOURCES})
